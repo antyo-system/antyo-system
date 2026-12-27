@@ -6,6 +6,8 @@ ANTYO is a modular suite of focused apps that share one identity, one database, 
 
 **Trust principle:** Sabbath Mode and per-domain privacy controls. Always an assistant, never surveillance.
 
+**Brand arc:** Master your Time first, then master your Money.
+
 ---
 
 ## Architecture: Federated Apps, Shared Brain
@@ -13,8 +15,8 @@ ANTYO is a modular suite of focused apps that share one identity, one database, 
 Build pillars as standalone apps. Keep one Clerk `user_id` and one Supabase PostgreSQL project so later apps plug in with zero data migration.
 
 ```
-  ANTYO Focus     ANTYO Health     ANTYO Finance     ANTYO Relationship
-  (live wedge)    (next pillar)    (future)          (future)
+  ANTYO Focus     ANTYO Finance    ANTYO Health     ANTYO Relationship
+  (live wedge)    (Phase 2)        (Phase 3)        (Phase 3)
         \              |                 |                  /
          \             |                 |                 /
           v            v                 v                v
@@ -33,6 +35,7 @@ Build pillars as standalone apps. Keep one Clerk `user_id` and one Supabase Post
                               v
                  ANTYO RPG Life System
                  EXP · Levels · Quests · Streaks
+                 Soft Stakes · Statuses · Recovery Quests
                  HP / MP · 5-Pillar Life Radar Chart
 ```
 
@@ -44,7 +47,7 @@ Build pillars as standalone apps. Keep one Clerk `user_id` and one Supabase Post
 | **Signal layer** | `life_signals` + `daily_life_snapshots` for cross-pillar context. |
 | **Story** | Auto-generated weekly reflections from real data. |
 | **AI companions** | Read-only Context API / MCP. No per-app custom LLM rebuild. |
-| **RPG Life System** | EXP, Levels, Quests, Streaks, Cooldowns, Penalties, Rewards, HP/MP, and the 5-Pillar Life Radar Chart. |
+| **RPG Life System** | EXP, Levels, Quests, Streaks, Cooldowns, Soft Stakes, humane Statuses, Recovery Quests, Rewards, HP/MP, and the 5-Pillar Life Radar Chart. |
 
 ---
 
@@ -56,39 +59,41 @@ Pillar sequence for product and engineering:
 | --- | --- | --- | --- |
 | 1 | **ANTYO Focus** | *The Identity Mirror.* Plan vs Reality, honest CV tracking, 10,000-hour mastery. | Live on Google Play (`com.antyo.focus`, `antyo-mobile` v1.34.3) |
 | 2 | **ANTYO Story** | *Character, Audience, Director.* Weekly arc reflections from real data. | Meta-layer; Phase 1 weekly review |
-| 3 | **ANTYO Health** | *Your Energy Bar.* HP (physical stamina / vitality) and MP (mental focus / recovery), via Health Connect / wearables. | Next pillar (Phase 2) |
-| 4 | **ANTYO Finance** | *Your Resource Ledger.* | Future pillar (Phase 3) |
-| 5 | **ANTYO Relationship** | *Cultivated, Not Rushed.* | Future pillar (Phase 3) |
+| 3 | **ANTYO Finance** | *Your Resource Ledger.* Low-friction capture: CSV/bank-statement import, receipt scan, 2-tap quick-add. | Next pillar (Phase 2) |
+| 4 | **ANTYO Health** | *Your Energy Bar.* Passive HP & MP via Health Connect / Apple HealthKit / wearables. | Phase 3 |
+| 5 | **ANTYO Relationship** | *Cultivated, Not Rushed.* Privacy-first reflection and journal signals. | Phase 3 |
 
-The public front door is **ANTYO**, led by Focus. The **5-Pillar Life Radar Chart** (`Focus`, `Finance`, `Health`, `Relationship`, `Story`) is the core character sheet for holistic growth.
+The public front door is **ANTYO**, led by Focus. The **5-Pillar Life Radar Chart** (`Focus`, `Finance`, `Health`, `Relationship`, `Story`) is the core character sheet. Unreleased pillars render as **Locked / Fogged Territory**, never as empty zero axes.
 
 ---
 
 ## ANTYO RPG Life System
 
-ANTYO treats growth as a life-game with honest inputs.
+ANTYO treats growth as a life-game with honest inputs and humane recovery.
 
 | Mechanic | Role |
 | --- | --- |
-| **EXP** | Earned from real completed signals: honest focus sessions, kept plans, recovered energy, and other low-friction events. |
+| **EXP** | Earned from real completed signals. Earned EXP and Levels are never deducted. |
 | **Levels** | Character progression across the suite. Focus already ships a 10,000-hour mastery ladder. |
 | **Quests** | Daily, Main, and Side quests generated from real plans and signals. |
-| **Streaks** | Consistency across days of honest execution. |
+| **Streaks** | Consistency across days of honest execution. Missed days do not strip earned progress. |
 | **Cooldowns** | Recovery windows so the system does not demand endless output. |
-| **Penalties** | Applied only from real missed commitments or broken honest-focus rules, never from skipped forms. |
+| **Soft Stakes** | Timed Weekly Quests / Challenges unlock bonus rewards only when completed on time. Plan vs Reality stays an honest mirror. Opportunity cost is the tension. |
+| **Statuses** | Humane buffs and debuffs such as `low_stamina`, `recovery_mode`, and `deep_flow`. |
+| **Recovery Quests** | Lightweight returns, e.g. “Complete one 15-minute focus block to restore rhythm.” |
 | **Rewards** | EXP, titles, unlocks, and companion recognition for real progress. |
-| **HP** | Health pillar: physical stamina and vitality. |
-| **MP** | Health pillar: mental focus and recovery energy. HP and MP feed daily capacity in Focus. |
-| **5-Pillar Life Radar Chart** | Character sheet for `Focus`, `Finance`, `Health`, `Relationship`, and `Story`. |
+| **HP** | Physical stamina. Rest refills HP. |
+| **MP** | Focus / mental energy. Deep work spends MP; rest refills it. |
+| **5-Pillar Life Radar Chart** | Character sheet for `Focus`, `Finance`, `Health`, `Relationship`, and `Story`. Unreleased axes stay fogged. |
 
-**Anti-burnout guardrail:** EXP, quests, and penalties are driven by real, low-friction signals. **Sabbath Mode** freezes streaks, quests, and penalties so rest is never punished.
+**Anti-burnout guardrail:** EXP and quests come from real, low-friction signals. Tough days become statuses and recovery quests, so opening the app while struggling stays safe. **Sabbath Mode** freezes streaks, quests, and status pressure so rest is never punished.
 
 ---
 
 ## Core Principles
 
 1. **Local-First** — The device is the working copy. Cloud is backup, sync, and shared context.
-2. **Low-Friction Signals** — Prefer automated capture (CV timer, Health Connect, weekly Story from Focus data) over manual-form gamification.
+2. **Low-Friction Signals** — Prefer automated capture (CV timer, statement import, receipt scan, Health Connect, weekly Story from Focus data) over manual-form gamification.
 3. **Per-Domain Privacy** — Users choose which domains may be ingested, gamified, or read by AI.
 4. **Sabbath Mode** — One switch pauses ingestion, gamification, and AI context reads at the database / RLS / API layer.
 
@@ -99,8 +104,9 @@ ANTYO treats growth as a life-game with honest inputs.
 | Class | Repos | Role |
 | --- | --- | --- |
 | **Active Core** | [`antyo-mobile`](https://github.com/antyo-system/antyo-mobile), [`antyo-system`](https://github.com/antyo-system/antyo-system) | Flagship app; this repo is the master plan and shared-brain contract hub. |
+| **Phase 2 base** | [`antyo-finance`](https://github.com/antyo-system/antyo-finance) | Evolve into standalone ANTYO Finance on the shared contract. |
 | **Spec-Only** | [`antyo-story`](https://github.com/antyo-system/antyo-story), [`antyo-relationship`](https://github.com/antyo-system/antyo-relationship) | Narrative and relationship specs. Implementation waits for the shared contract. |
-| **Legacy / Archive** | `antyo-focus`, `antyo-focus-web`, `antyo-finance`, `antyo-health`, this repo’s Next.js `app/` preview, and older prototypes | Freeze. Do not extend as the product source of truth. |
+| **Legacy / Archive** | `antyo-focus`, `antyo-focus-web`, `antyo-health`, this repo’s Next.js `app/` preview, and older prototypes | Freeze. Do not extend as the product source of truth. |
 
 Full triage: [`docs/REPO_GOVERNANCE.md`](docs/REPO_GOVERNANCE.md).
 
@@ -140,7 +146,8 @@ npm run build
 - Ship Play Store parity at **v1.34.3**
 - Tighten the store listing
 - Establish the Shared Brain schema contract
-- Keep the RPG Life System honest: EXP, Levels, Quests, Streaks from real Focus signals
+- Keep the RPG Life System honest: EXP, Levels, Quests, Streaks, Soft Stakes, and Recovery Quests from real Focus signals
+- Render unreleased radar pillars as Locked / Fogged Territory
 - Add auto-generated **Weekly Story Review** from Focus data
 
 ---

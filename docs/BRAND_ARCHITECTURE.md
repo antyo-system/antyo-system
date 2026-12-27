@@ -20,6 +20,8 @@ The expansion “Analyst Navigation Tracking Your Optimization” is retired fro
 
 Each app is a mirror. The shared brain lets an AI companion see the person clearly enough to help.
 
+**Brand arc:** Master your Time first, then master your Money.
+
 ---
 
 ## Trust Principle
@@ -60,30 +62,37 @@ Play Store short description:
 
 Story turns real signals into a weekly arc. The user is the character, the audience, and the director.
 
-Weekly reflections are auto-generated from Focus (and later Health and other enabled domains). Manual daily journal forms are not the core loop.
+Weekly reflections are auto-generated from Focus (and later Finance, Health, and other enabled domains). Manual daily journal forms are not the core loop.
 
-### 3. ANTYO Health — Next Pillar
-
-**Your Energy Bar.**
-
-Passive sleep and stamina via Health Connect / wearables.
-
-- **HP** — physical stamina and vitality
-- **MP** — mental focus and recovery energy
-
-HP and MP feed daily capacity in Focus. This unlocks the first cross-pillar AI moment: low sleep + heavy schedule → the companion knows when to push and when to tell the user to rest.
-
-### 4. ANTYO Finance — Future Pillar
+### 3. ANTYO Finance — Next Pillar (Phase 2)
 
 **Your Resource Ledger.**
 
-Money as capacity and constraint, written to the same shared brain after Focus + Health + AI retention is proven.
+Money as capacity and constraint, after Time is honest.
 
-### 5. ANTYO Relationship — Future Pillar
+- Evolve from `antyo-finance` v0.4.0
+- Zero hardware dependency
+- Low-friction capture: CSV / bank-statement import, receipt scan, 2-tap quick-add
+- Day-1 bank OAuth is out of scope
+
+This unlocks Time + Money cross-pillar AI insights.
+
+### 4. ANTYO Health — Phase 3
+
+**Your Energy Bar.**
+
+Passive-first sleep and stamina via Health Connect / Apple HealthKit / wearables.
+
+- **HP** — physical stamina and vitality; rest refills HP
+- **MP** — mental focus and recovery energy; deep work spends MP, rest refills it
+
+HP and MP power self-regulation and daily capacity in Focus and Finance.
+
+### 5. ANTYO Relationship — Phase 3
 
 **Cultivated, Not Rushed.**
 
-Bonds grow through intentional progression. Relationship context stays behind the strictest privacy defaults.
+Privacy-first reflection and journal signals. Bonds grow through intentional progression. Relationship context stays behind the strictest privacy defaults.
 
 ---
 
@@ -99,20 +108,34 @@ ANTYO’s RPG Life System is the progression language of the suite.
 
 | Mechanic | Meaning |
 | --- | --- |
-| **EXP** | Experience from real completed signals |
-| **Levels** | Character growth, including Focus mastery |
+| **EXP** | Experience from real completed signals. Earned EXP is never deducted. |
+| **Levels** | Character growth, including Focus mastery. Earned Levels stay. |
 | **Quests** | Daily, Main, and Side quests |
 | **Streaks** | Honest consistency across days |
 | **Cooldowns** | Recovery windows between demands |
-| **Penalties** | Consequences tied to real missed commitments |
+| **Soft Stakes** | Timed Weekly Quests / Challenges; bonus rewards only if completed on time |
+| **Statuses** | Humane buffs and debuffs: `low_stamina`, `recovery_mode`, `deep_flow` |
+| **Recovery Quests** | Lightweight returns after tough days |
 | **Rewards** | EXP, titles, unlocks, recognition |
-| **HP** | Health: physical stamina / vitality |
-| **MP** | Health: mental focus / recovery energy |
+| **HP** | Physical stamina / vitality |
+| **MP** | Focus / mental energy |
 | **5-Pillar Life Radar Chart** | Character sheet for Focus, Finance, Health, Relationship, Story |
 
-The radar chart is the core visual of holistic growth. The public front door remains ANTYO, led by Focus as the Identity Mirror.
+Unreleased radar pillars render as **Locked / Fogged Territory**, never as empty zero axes.
 
-**Anti-burnout:** EXP, quests, and penalties come from real, low-friction signals. Sabbath Mode freezes streaks, quests, and penalties so rest is never punished.
+The public front door remains ANTYO, led by Focus as the Identity Mirror.
+
+**Anti-burnout:** EXP and quests come from real, low-friction signals. Tough days become statuses and recovery quests. Sabbath Mode freezes streaks, quests, and status pressure so rest is never punished.
+
+---
+
+## Play Store Copy Boundary
+
+Play Store listings stay strictly scoped to shipped features.
+
+Phase 1 store copy describes Focus: honest timer, Plan vs Reality, 10,000-hour identity. It does not promise wearable, IoT, Health, Finance, or Relationship features before those apps ship.
+
+The Long-Term Vision in `README.md` remains the 5-year North Star. Store copy and the North Star stay separate.
 
 ---
 
@@ -126,7 +149,7 @@ Companions read cross-pillar context through the shared read-only layer. They ar
 | **Azel** | Brand and empathy |
 | **Kaori** | Personal companion |
 
-Example: low HP/MP (Health) + broken sleep timeblock (Focus) + a recent rupture (Relationship) → the companion responds with accurate, empathetic context, and only for domains the user has allowed.
+Example: heavy Focus load + unexpected spend (Finance) → the companion can name the Time + Money pattern, and only for domains the user has allowed. Later, low HP/MP can join that context.
 
 ---
 
@@ -136,4 +159,5 @@ Example: low HP/MP (Health) + broken sleep timeblock (Focus) + a recent rupture 
 - Identity and honesty over hustle dashboards.
 - Assistant energy. The user remains the director.
 - RPG language is welcome as ANTYO’s own Life System.
+- Recovery language over punishment language.
 - No surveillance framing, no cold acronym, no “optimize the human” tone on public surfaces.

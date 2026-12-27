@@ -102,8 +102,8 @@ CREATE TABLE IF NOT EXISTS daily_life_snapshots (
   hp_score              NUMERIC(5, 2) CHECK (hp_score IS NULL OR (hp_score >= 0 AND hp_score <= 100)),
   mp_score              NUMERIC(5, 2) CHECK (mp_score IS NULL OR (mp_score >= 0 AND mp_score <= 100)),
   pillar_scores         JSONB NOT NULL DEFAULT '{"focus":null,"finance":null,"health":null,"relationship":null,"story":null}'::jsonb,
-  xp_delta              INTEGER NOT NULL DEFAULT 0,
-  active_penalties      JSONB NOT NULL DEFAULT '[]'::jsonb,
+  xp_delta              INTEGER NOT NULL DEFAULT 0 CHECK (xp_delta >= 0),
+  active_statuses       JSONB NOT NULL DEFAULT '[]'::jsonb,
   rpg_state             JSONB NOT NULL DEFAULT '{}'::jsonb,
   generated_at          TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   created_at            TIMESTAMPTZ NOT NULL DEFAULT NOW(),
@@ -117,8 +117,37 @@ ALTER TABLE daily_life_snapshots ADD COLUMN IF NOT EXISTS hp_score NUMERIC(5, 2)
 ALTER TABLE daily_life_snapshots ADD COLUMN IF NOT EXISTS mp_score NUMERIC(5, 2);
 ALTER TABLE daily_life_snapshots ADD COLUMN IF NOT EXISTS pillar_scores JSONB NOT NULL DEFAULT '{"focus":null,"finance":null,"health":null,"relationship":null,"story":null}'::jsonb;
 ALTER TABLE daily_life_snapshots ADD COLUMN IF NOT EXISTS xp_delta INTEGER NOT NULL DEFAULT 0;
-ALTER TABLE daily_life_snapshots ADD COLUMN IF NOT EXISTS active_penalties JSONB NOT NULL DEFAULT '[]'::jsonb;
+ALTER TABLE daily_life_snapshots ADD COLUMN IF NOT EXISTS active_statuses JSONB NOT NULL DEFAULT '[]'::jsonb;
 ALTER TABLE daily_life_snapshots ADD COLUMN IF NOT EXISTS rpg_state JSONB NOT NULL DEFAULT '{}'::jsonb;
+
+-- Migrate legacy penalty column if an earlier contract revision created it.
+DO $$
+BEGIN
+  IF EXISTS (
+    SELECT 1
+    FROM information_schema.columns
+    WHERE table_schema = 'public'
+      AND table_name = 'daily_life_snapshots'
+      AND column_name = 'active_penalties'
+  ) THEN
+    IF NOT EXISTS (
+      SELECT 1
+      FROM information_schema.columns
+      WHERE table_schema = 'public'
+        AND table_name = 'daily_life_snapshots'
+        AND column_name = 'active_statuses'
+    ) THEN
+      ALTER TABLE daily_life_snapshots RENAME COLUMN active_penalties TO active_statuses;
+    ELSE
+      UPDATE daily_life_snapshots
+      SET active_statuses = active_penalties
+      WHERE active_statuses = '[]'::jsonb
+        AND active_penalties IS NOT NULL
+        AND active_penalties <> '[]'::jsonb;
+      ALTER TABLE daily_life_snapshots DROP COLUMN active_penalties;
+    END IF;
+  END IF;
+END $$;
 
 -- ------------------------------------------------------------
 -- 4. Privacy helper functions
@@ -401,7 +430,7 @@ BEGIN
     'mp_score', CASE WHEN antyo_domain_ai_read_allowed(uid, 'health') THEN snap.mp_score ELSE NULL END,
     'pillar_scores', snap.pillar_scores,
     'xp_delta', snap.xp_delta,
-    'active_penalties', snap.active_penalties,
+    'active_statuses', snap.active_statuses,
     'rpg_state', snap.rpg_state
   );
 END;

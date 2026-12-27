@@ -17,27 +17,33 @@ Product changes for Focus happen in `antyo-mobile`. Contract changes happen here
 
 ---
 
+## Phase 2 Base
+
+| Repo | Role | Rule |
+| --- | --- | --- |
+| [`antyo-finance`](https://github.com/antyo-system/antyo-finance) | Starting point for standalone ANTYO Finance | Evolve from v0.4.0 onto the shared Clerk + Supabase + `life_signals` contract. Low-friction capture first. No day-1 bank OAuth. No second backend. |
+
+---
+
 ## Spec-Only
 
 | Repo | Role | Rule |
 | --- | --- | --- |
 | [`antyo-story`](https://github.com/antyo-system/antyo-story) | Story narrative spec: Character, Audience, Director | Keep as spec. Phase 1 weekly review may start inside Focus; a standalone Story app waits for the shared contract. |
-| [`antyo-relationship`](https://github.com/antyo-system/antyo-relationship) | Relationship spec: Cultivated, Not Rushed | Keep as spec until Phase 3. |
+| [`antyo-relationship`](https://github.com/antyo-system/antyo-relationship) | Relationship spec: Cultivated, Not Rushed | Keep as spec until Phase 3. Privacy-first reflection signals. |
 
 Do not start a second backend in these repos.
 
 ---
 
-## Future Pillar Homes
-
-These names are reserved for standalone apps on the shared brain. Existing public repos with similar names are **legacy prototypes**, not the Phase 2/3 implementation base unless explicitly revived against [`CORE_CONTRACT.md`](CORE_CONTRACT.md).
+## Phase 3 Homes
 
 | Future app | Intended home | Current GitHub state |
 | --- | --- | --- |
 | ANTYO Health | New or revived `antyo-health` on the shared contract | [`antyo-health`](https://github.com/antyo-system/antyo-health) is an empty 2025 stub |
-| ANTYO Finance | New or revived `antyo-finance` on the shared contract | [`antyo-finance`](https://github.com/antyo-system/antyo-finance) is an older TypeScript prototype (last push 2026-07) |
+| ANTYO Relationship | `antyo-relationship` after the spec is implemented on the shared contract | Spec-only today |
 
-Phase 2 starts Health. Phase 3 starts Finance and Relationship.
+Phase 2 starts Finance. Phase 3 starts Health and Relationship.
 
 ---
 
@@ -52,8 +58,7 @@ Do not extend these as the product source of truth. Archive or freeze when conve
 | [`antyo-focus-web`](https://github.com/antyo-system/antyo-focus-web) | Earlier web Pomodoro prototype. |
 | [`Bank-Code`](https://github.com/antyo-system/Bank-Code) | Historical Focus archive. |
 | [`focus-flow-timer`](https://github.com/antyo-system/focus-flow-timer) | Side timer experiment. |
-| [`antyo-finance`](https://github.com/antyo-system/antyo-finance) | Pre-contract finance prototype. |
-| [`antyo-health`](https://github.com/antyo-system/antyo-health) | Empty stub. |
+| [`antyo-health`](https://github.com/antyo-system/antyo-health) | Empty stub until Phase 3 revival on the shared contract. |
 | [`Antyo-Garage`](https://github.com/antyo-system/Antyo-Garage) | Unrelated / side project. |
 | [`antyo-pullup`](https://github.com/antyo-system/antyo-pullup) | Side experiment. |
 
@@ -63,7 +68,7 @@ Learning repos, client work, and unrelated products under the same GitHub user a
 
 ## Change Rules
 
-1. **Contract first.** Schema, RLS, signal types, privacy flags, and MCP tools change in this repo before apps depend on them.
+1. **Contract first.** Schema, RLS, signal types, privacy flags, RPG fields, and MCP tools change in this repo before apps depend on them.
 2. **One brain.** New apps use the existing Clerk instance and Supabase project.
 3. **No silent forks.** Do not copy Focus tables into a new database.
 4. **Additive migrations.** Prefer new tables/columns. Soft-delete instead of hard-delete.

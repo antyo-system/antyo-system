@@ -85,7 +85,7 @@ Append-friendly events from any ANTYO app.
 | `user_id` | Clerk id |
 | `domain` | `focus` \| `health` \| `finance` \| `relationship` \| `story` |
 | `signal_type` | Stable verb, e.g. `focus.session.completed`, `health.sleep.recorded` |
-| `source_app` | `antyo-focus`, `antyo-health`, … |
+| `source_app` | `antyo-focus`, `antyo-finance`, `antyo-health`, … |
 | `source_record_id` | Optional domain-table id |
 | `occurred_at` | When the life event happened |
 | `payload` | JSONB summary safe for companions (no raw camera frames, no secrets) |
@@ -104,30 +104,41 @@ One row per user per local date. Pre-aggregated context for Story weekly review 
 | `timezone` | IANA zone used to bucket the day |
 | `focus_summary` / `health_summary` / `finance_summary` / `relationship_summary` / `story_summary` | JSONB per domain; `NULL` if no data or domain withheld |
 | `cross_pillar_notes` | Optional derived hints (e.g. sleep vs planned load) |
-| `hp_score` | Health HP: physical stamina / vitality, 0–100 |
-| `mp_score` | Health MP: mental focus / recovery energy, 0–100 |
+| `hp_score` | HP: physical stamina / vitality, 0–100. Rest refills HP. |
+| `mp_score` | MP: focus / mental energy, 0–100. Deep work spends MP; rest refills it. |
 | `pillar_scores` | JSONB character sheet for the 5-Pillar Life Radar Chart |
-| `xp_delta` | EXP gained or lost on that local date |
-| `active_penalties` | JSONB list of currently active RPG penalties |
-| `rpg_state` | JSONB summary: level, EXP, quests, streaks, cooldowns, rewards |
+| `xp_delta` | EXP gained on that local date. Earned EXP is never deducted. |
+| `active_statuses` | JSONB list of buffs, humane debuffs, and active recovery quests |
+| `rpg_state` | JSONB summary: level, EXP, quests, streaks, cooldowns, soft stakes, rewards |
 
 Unique: `(user_id, snapshot_date)`.
 
-Phase 1 snapshots may contain Focus + Story only. Phase 2 fills `health_summary`, `hp_score`, and `mp_score`. Phase 3 fills Finance, Relationship, and the full `pillar_scores` radar.
+Phase 1 snapshots may contain Focus + Story only. Phase 2 fills `finance_summary`. Phase 3 fills Health (`health_summary`, `hp_score`, `mp_score`) and Relationship.
 
 `pillar_scores` shape:
 
 ```json
 {
-  "focus": 0,
-  "finance": 0,
-  "health": 0,
-  "relationship": 0,
-  "story": 0
+  "focus": { "score": 72, "state": "live" },
+  "finance": { "score": null, "state": "fogged" },
+  "health": { "score": null, "state": "fogged" },
+  "relationship": { "score": null, "state": "fogged" },
+  "story": { "score": 40, "state": "live" }
 }
 ```
 
-Scores are 0–100. A withheld domain is omitted or `null`.
+All five pillars stay in the data model. Scores are 0–100 when `state` is `live`. Unreleased pillars use `state: "fogged"` and `score: null`. UI renders those axes as **Locked / Fogged Territory**, never as empty zero axes. A privacy-withheld live domain is omitted or `null` without pretending the pillar is unreleased.
+
+`active_statuses` example:
+
+```json
+[
+  { "id": "low_stamina", "kind": "debuff" },
+  { "id": "recovery_mode", "kind": "debuff" },
+  { "id": "deep_flow", "kind": "buff" },
+  { "id": "restore_rhythm", "kind": "recovery_quest", "prompt": "Complete one 15-minute focus block to restore rhythm" }
+]
+```
 
 ---
 
@@ -143,19 +154,19 @@ For each domain (`focus`, `health`, `finance`, `relationship`, `story`):
 | --- | --- |
 | `*_ingest_enabled` | App must not write new `life_signals` for that domain |
 | `*_ai_read_enabled` | Companion / MCP must omit that domain |
-| `*_gamification_enabled` | No EXP, levels, quests, streaks, penalties, rewards, or RPG feedback for that domain |
+| `*_gamification_enabled` | No EXP, levels, quests, streaks, statuses, recovery quests, rewards, or RPG feedback for that domain |
 
-Relationship and Story AI-read default to **off** until the user opts in. Focus ingest defaults to **on** so the flagship loop works. Health ingest defaults to **on** once the user connects Health, still independently revocable.
+Relationship and Story AI-read default to **off** until the user opts in. Focus ingest defaults to **on** so the flagship loop works. Finance ingest defaults to **on** once the user starts Finance. Health ingest defaults to **on** once the user connects Health, still independently revocable.
 
 ### Sabbath Mode
 
 `sabbath_mode_enabled = true` pauses, at DB / RLS / API:
 
 1. **Ingestion** of new `life_signals` and snapshot generation  
-2. **Gamification** across domains, including EXP, quests, streaks, cooldowns, penalties, and rewards  
+2. **Gamification** across domains, including EXP, quests, streaks, cooldowns, statuses, recovery quests, and rewards  
 3. **AI context reads** (`get_daily_snapshot`, `get_recent_signals`, `get_cross_pillar_context`)
 
-Sabbath Mode freezes streaks, quests, and penalties so rest is never punished. The user can still open their own historical rows. Sabbath is rest, not lockout.
+Sabbath Mode freezes streaks, quests, and status pressure so rest is never punished. The user can still open their own historical rows. Sabbath is rest, not lockout.
 
 Apps must check settings before local gamification. The database still rejects signal inserts and companion reads while Sabbath is on.
 
@@ -178,23 +189,26 @@ The shared brain stores enough RPG state for every app and companion to render t
 
 | Field / mechanic | Contract rule |
 | --- | --- |
-| **EXP** | Awarded from real `life_signals`, never from empty form fills |
-| **Levels** | Derived from cumulative EXP; Focus mastery remains the flagship ladder |
+| **EXP** | Awarded from real `life_signals`, never from empty form fills. Never deducted. |
+| **Levels** | Derived from cumulative EXP; Focus mastery remains the flagship ladder. Never reduced as punishment. |
 | **Quests** | Daily, Main, and Side quests; completion is signal-backed |
-| **Streaks** | Advance only on honest qualifying days |
-| **Cooldowns** | Recovery windows after intense load or penalty |
-| **Penalties** | Recorded in `active_penalties`; never applied during Sabbath |
+| **Streaks** | Advance only on honest qualifying days. A missed day does not strip earned EXP or Levels. |
+| **Cooldowns** | Recovery windows after intense load |
+| **Soft Stakes** | Timed Weekly Quests / Challenges grant bonus rewards only when completed on time |
+| **Statuses** | Buffs and humane debuffs in `active_statuses` (`low_stamina`, `recovery_mode`, `deep_flow`) |
+| **Recovery Quests** | Lightweight returns stored in `active_statuses` |
 | **Rewards** | EXP, titles, unlocks; recorded in `rpg_state` |
-| **HP** | `daily_life_snapshots.hp_score` from Health vitality / stamina |
-| **MP** | `daily_life_snapshots.mp_score` from Health focus / recovery |
-| **Radar** | `pillar_scores` for Focus, Finance, Health, Relationship, Story |
+| **HP** | `daily_life_snapshots.hp_score`; rest refills HP |
+| **MP** | `daily_life_snapshots.mp_score`; deep work spends MP, rest refills it |
+| **Radar** | `pillar_scores` for Focus, Finance, Health, Relationship, Story; unreleased axes fogged |
 
-HP and MP feed Focus daily capacity. Low HP or MP should reduce the honest ask for the day.
+HP and MP are self-regulation meters. Low HP or MP should reduce the honest ask for the day and may open a Recovery Quest. They never become a reason to fear opening the app.
 
 ### Guardrails
 
 - Gamification reads `domain_privacy_settings.*_gamification_enabled`.
-- Sabbath Mode freezes EXP ticks, streak changes, quest expiry, cooldowns that punish rest, and penalties.
+- Sabbath Mode freezes EXP ticks, streak changes, quest expiry, and status pressure.
+- Hard penalties are forbidden: no EXP deduction, no Level loss, no harsh missed-day punishment.
 - Companions may read RPG snapshot fields through `get_daily_snapshot` when Sabbath is off.
 - Apps must not invent a second EXP ledger outside this contract.
 
@@ -212,7 +226,7 @@ Companions (Azul, Azel, Kaori) never write life data through this contract. They
 get_daily_snapshot({ date: "YYYY-MM-DD" })
 ```
 
-Returns the `daily_life_snapshots` row for that date, with withheld domains nulled. Includes `hp_score`, `mp_score`, `pillar_scores`, `xp_delta`, `active_penalties`, and `rpg_state` when present.  
+Returns the `daily_life_snapshots` row for that date, with withheld domains nulled. Includes `hp_score`, `mp_score`, `pillar_scores`, `xp_delta`, `active_statuses`, and `rpg_state` when present.  
 If Sabbath is on: `{ "paused": true, "reason": "sabbath_mode" }`.
 
 #### `get_recent_signals`
@@ -242,7 +256,7 @@ Returns a compact bundle:
 - recent signals for AI-readable domains
 - derived cross-pillar hints when the inputs exist
 
-Example hint: Health sleep low + Focus planned load high → rest bias.
+Example hint: Focus planned load high + Finance spend spike → Time + Money tension. Later, low HP/MP can join that hint.
 
 ### Hard rules
 

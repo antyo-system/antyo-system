@@ -15,12 +15,12 @@ Public name: **ANTYO**. Tagline: *Honest Life Mirrors for an AI That Truly Knows
 ## Architecture
 
 - **Federated apps, shared brain:** standalone pillar apps, one Clerk `user_id`, one Supabase project.
-- **Sequence:** Focus (live) → Story weekly meta-layer → Health → Finance → Relationship.
+- **Sequence:** Focus (live) → Story weekly meta-layer → Finance → Health + Relationship.
 - **Flagship code** lives in [`antyo-mobile`](https://github.com/antyo-system/antyo-mobile) (`com.antyo.focus`), not in this Next.js preview.
 - **RLS identity:** `requesting_user_id()` from Clerk JWT `sub`. User ids are `TEXT`.
 - **Signals:** `life_signals` + `daily_life_snapshots`.
-- **RPG Life System:** EXP, Levels, Quests, Streaks, Cooldowns, Penalties, Rewards, HP/MP, 5-Pillar Life Radar Chart.
-- **Privacy:** per-domain flags and Sabbath Mode enforced at DB / RLS / API. Sabbath freezes streaks, quests, and penalties.
+- **RPG Life System:** EXP, Levels, Quests, Streaks, Cooldowns, Soft Stakes, humane Statuses, Recovery Quests, Rewards, HP/MP, 5-Pillar Life Radar Chart. Unreleased radar axes render as Locked / Fogged Territory.
+- **Privacy:** per-domain flags and Sabbath Mode enforced at DB / RLS / API. Sabbath freezes streaks, quests, and status pressure.
 - **AI:** read-only Context API / MCP (`get_daily_snapshot`, `get_recent_signals`, `get_cross_pillar_context`).
 
 ## Working in This Repo
@@ -34,4 +34,5 @@ Public name: **ANTYO**. Tagline: *Honest Life Mirrors for an AI That Truly Knows
 
 - Reintroduce the retired public acronym.
 - Add a second user-id or privacy model.
-- Treat spec-only or legacy repos as the implementation source of truth.
+- Deduct earned EXP or Levels as a penalty.
+- Treat spec-only or frozen legacy repos as the implementation source of truth.
