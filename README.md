@@ -10,6 +10,20 @@ ANTYO is a modular suite of focused apps that share one identity, one database, 
 
 ---
 
+## Vision
+
+Build an honest Life Operating System that helps humans live consciously, intentionally, and sustainably across 5 core pillars: Focus, Finance, Health, Relationship, and Story. AI companions guide that work from real life context.
+
+## The Problem
+
+Modern life is fragmented across disconnected apps: timers, expense trackers, health logs, and journals. The result is scattered data, weak self-awareness, no cross-domain feedback loop, and AI assistants that only see isolated fragments.
+
+## The Solution
+
+A modular suite of focused apps (**Federated Apps**), each sharp in one life domain, backed by one identity and one **Shared Brain** (`life_signals` + `daily_life_snapshots`). The suite pairs that brain with a humane RPG Life System, Per-Domain Privacy, and Sabbath Mode.
+
+---
+
 ## Architecture: Federated Apps, Shared Brain
 
 Build pillars as standalone apps. Keep one Clerk `user_id` and one Supabase PostgreSQL project so later apps plug in with zero data migration.
