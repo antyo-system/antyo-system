@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import {
   LayoutDashboard,
   Timer,
@@ -20,8 +20,8 @@ import {
   Zap,
   Bot,
 } from "lucide-react";
-import { getSabbathState, toggleSabbathMode, getUserStats } from "@/app/lib/storage";
-import { SabbathState, UserStats } from "@/app/lib/types";
+import { getSabbathState, toggleSabbathMode, getUserStats, SERVER_SABBATH, SERVER_STATS } from "@/app/lib/storage";
+import { useClientStore } from "@/app/lib/use-client-store";
 
 const NAV_ITEMS = [
   { name: "Dashboard", href: "/", icon: LayoutDashboard, domain: "all" },
@@ -35,26 +35,11 @@ const NAV_ITEMS = [
 export default function Sidebar() {
   const pathname = usePathname();
   const [collapsed, setCollapsed] = useState(false);
-  const [sabbath, setSabbath] = useState<SabbathState>({
-    enabled: false,
-    pausedDomains: { time: false, finance: false, health: false, relationship: false, story: false },
-  });
-  const [stats, setStats] = useState<UserStats>({
-    level: 4,
-    xp: 1450,
-    xpToNextLevel: 2000,
-    dailyStreak: 12,
-    lifeBalanceScore: 88,
-  });
-
-  useEffect(() => {
-    setSabbath(getSabbathState());
-    setStats(getUserStats());
-  }, []);
+  const sabbath = useClientStore(getSabbathState, () => SERVER_SABBATH);
+  const stats = useClientStore(getUserStats, () => SERVER_STATS);
 
   const handleSabbathToggle = () => {
-    const next = toggleSabbathMode();
-    setSabbath(next);
+    toggleSabbathMode();
   };
 
   return (

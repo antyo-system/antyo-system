@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useClientStore } from "@/app/lib/use-client-store";
 import Link from "next/link";
 import {
   Timer,
@@ -32,40 +32,26 @@ import {
   getContacts,
   getJournalEntries,
   getFocusTasks,
+  SERVER_STATS,
+  SERVER_SABBATH,
+  SERVER_TASKS,
+  SERVER_TRANSACTIONS,
+  SERVER_HEALTH_LOGS,
+  SERVER_CONTACTS,
+  SERVER_JOURNAL,
 } from "@/app/lib/storage";
-
-import {
-  UserStats,
-  SabbathState,
-  Transaction,
-  HealthLog,
-  Contact,
-  JournalEntry,
-  FocusTask,
-} from "@/app/lib/types";
 
 import RadarChart, { PillarData } from "@/app/components/radar-chart";
 
+
 export default function Dashboard() {
-  const [stats, setStats] = useState<UserStats | null>(null);
-  const [sabbath, setSabbath] = useState<SabbathState | null>(null);
-  const [tasks, setTasks] = useState<FocusTask[]>([]);
-  const [transactions, setTransactions] = useState<Transaction[]>([]);
-  const [healthLogs, setHealthLogs] = useState<HealthLog[]>([]);
-  const [contacts, setContacts] = useState<Contact[]>([]);
-  const [journals, setJournals] = useState<JournalEntry[]>([]);
-
-  useEffect(() => {
-    setStats(getUserStats());
-    setSabbath(getSabbathState());
-    setTasks(getFocusTasks());
-    setTransactions(getTransactions());
-    setHealthLogs(getHealthLogs());
-    setContacts(getContacts());
-    setJournals(getJournalEntries());
-  }, []);
-
-  if (!stats || !sabbath) return null;
+  const stats = useClientStore(getUserStats, () => SERVER_STATS);
+  const sabbath = useClientStore(getSabbathState, () => SERVER_SABBATH);
+  const tasks = useClientStore(getFocusTasks, () => SERVER_TASKS);
+  const transactions = useClientStore(getTransactions, () => SERVER_TRANSACTIONS);
+  const healthLogs = useClientStore(getHealthLogs, () => SERVER_HEALTH_LOGS);
+  const contacts = useClientStore(getContacts, () => SERVER_CONTACTS);
+  const journals = useClientStore(getJournalEntries, () => SERVER_JOURNAL);
 
   // Financial calculations
   const monthlyIncome = transactions

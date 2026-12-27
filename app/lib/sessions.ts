@@ -8,27 +8,59 @@ export interface Session {
 }
 
 const STORAGE_KEY = "antyo-pomodoro-sessions";
+const EMPTY_SESSIONS: Session[] = [];
+
+let sessionsCache: Session[] | null = null;
+const sessionListeners = new Set<() => void>();
+
+export function subscribeSessions(listener: () => void): () => void {
+  sessionListeners.add(listener);
+  if (typeof window !== "undefined") {
+    window.addEventListener("storage", listener);
+  }
+  return () => {
+    sessionListeners.delete(listener);
+    if (typeof window !== "undefined") {
+      window.removeEventListener("storage", listener);
+    }
+  };
+}
+
+function emitSessionsChange(): void {
+  sessionListeners.forEach((listener) => listener());
+}
+
+export function getServerSessions(): Session[] {
+  return EMPTY_SESSIONS;
+}
 
 function generateId(): string {
   return `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
 }
 
 export function loadSessions(): Session[] {
-  if (typeof window === "undefined") return [];
+  if (typeof window === "undefined") return EMPTY_SESSIONS;
+  if (sessionsCache) return sessionsCache;
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return [];
+    if (!raw) {
+      sessionsCache = [];
+      return sessionsCache;
+    }
     const parsed = JSON.parse(raw);
-    if (!Array.isArray(parsed)) return [];
-    return parsed;
+    sessionsCache = Array.isArray(parsed) ? parsed : EMPTY_SESSIONS;
+    return sessionsCache;
   } catch {
-    return [];
+    sessionsCache = EMPTY_SESSIONS;
+    return sessionsCache;
   }
 }
 
 export function saveSessions(sessions: Session[]): void {
   if (typeof window === "undefined") return;
   localStorage.setItem(STORAGE_KEY, JSON.stringify(sessions));
+  sessionsCache = sessions;
+  emitSessionsChange();
 }
 
 export function addSession(

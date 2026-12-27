@@ -1,32 +1,31 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { Search, Plus, Bell, ShieldAlert, Sparkles, X, Terminal } from "lucide-react";
-import { getSabbathState } from "@/app/lib/storage";
-import { SabbathState } from "@/app/lib/types";
+import { getSabbathState, SERVER_SABBATH } from "@/app/lib/storage";
+import { useClientStore } from "@/app/lib/use-client-store";
+
+function subscribeDate() {
+  return () => {};
+}
+
+function getDateSnapshot() {
+  return new Date().toLocaleDateString("en-US", {
+    weekday: "short",
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  });
+}
+
+function getServerDateSnapshot() {
+  return "Today";
+}
 
 export default function Header() {
-  const [sabbath, setSabbath] = useState<SabbathState>({
-    enabled: false,
-    pausedDomains: { time: false, finance: false, health: false, relationship: false, story: false },
-  });
-
-  const [currentDateString, setCurrentDateString] = useState("");
+  const sabbath = useClientStore(getSabbathState, () => SERVER_SABBATH);
+  const currentDateString = useSyncExternalStore(subscribeDate, getDateSnapshot, getServerDateSnapshot);
   const [quickLogOpen, setQuickLogOpen] = useState(false);
-
-  useEffect(() => {
-    setSabbath(getSabbathState());
-
-    const now = new Date();
-    setCurrentDateString(
-      now.toLocaleDateString("en-US", {
-        weekday: "short",
-        month: "short",
-        day: "numeric",
-        year: "numeric",
-      })
-    );
-  }, []);
 
   return (
     <>

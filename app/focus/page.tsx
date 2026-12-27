@@ -1,17 +1,18 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import PomodoroTimer from "@/app/components/pomodoro-timer";
 import PlanVsRealView from "@/app/components/calendar/plan-vs-real-view";
 import FocusCameraWeb from "@/app/components/timer/focus-camera-web";
 import ProjectsSkillsSuite from "@/app/components/goals/projects-skills-suite";
 
-import { getFocusTasks, addFocusTask, toggleTaskComplete } from "@/app/lib/storage";
+import { getFocusTasks, addFocusTask, toggleTaskComplete, SERVER_TASKS } from "@/app/lib/storage";
+import { useClientStore } from "@/app/lib/use-client-store";
 import { FocusTask } from "@/app/lib/types";
 import { Plus, CheckCircle2, Circle, Clock, Layers, Sparkles } from "lucide-react";
 
 export default function FocusPage() {
-  const [tasks, setTasks] = useState<FocusTask[]>([]);
+  const tasks = useClientStore(getFocusTasks, () => SERVER_TASKS);
   const [activeTab, setActiveTab] = useState<"timer" | "plan_vs_real" | "projects_skills">("timer");
   const [showTaskModal, setShowTaskModal] = useState(false);
 
@@ -21,19 +22,14 @@ export default function FocusPage() {
   const [newPriority, setNewPriority] = useState<FocusTask["priority"]>("high");
   const [newEstPoms, setNewEstPoms] = useState(3);
 
-  useEffect(() => {
-    setTasks(getFocusTasks());
-  }, []);
-
   const handleToggleTask = (id: string) => {
-    const updated = toggleTaskComplete(id);
-    setTasks(updated);
+    toggleTaskComplete(id);
   };
 
   const handleCreateTask = (e: React.FormEvent) => {
     e.preventDefault();
     if (!newTitle.trim()) return;
-    const created = addFocusTask({
+    addFocusTask({
       title: newTitle,
       category: newCategory,
       priority: newPriority,
@@ -41,7 +37,6 @@ export default function FocusPage() {
       pomodorosEstimate: Number(newEstPoms),
       pomodorosCompleted: 0,
     });
-    setTasks([created, ...tasks]);
     setNewTitle("");
     setShowTaskModal(false);
   };
@@ -219,7 +214,7 @@ export default function FocusPage() {
                 </label>
                 <select
                   value={newCategory}
-                  onChange={(e) => setNewCategory(e.target.value as any)}
+                  onChange={(e) => setNewCategory(e.target.value as FocusTask["category"])}
                   className="w-full rounded-xl border border-zinc-200 bg-zinc-50 p-2.5 text-xs text-zinc-900 focus:outline-none dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100"
                 >
                   <option value="deep">Deep Work</option>
@@ -235,7 +230,7 @@ export default function FocusPage() {
                 </label>
                 <select
                   value={newPriority}
-                  onChange={(e) => setNewPriority(e.target.value as any)}
+                  onChange={(e) => setNewPriority(e.target.value as FocusTask["priority"])}
                   className="w-full rounded-xl border border-zinc-200 bg-zinc-50 p-2.5 text-xs text-zinc-900 focus:outline-none dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100"
                 >
                   <option value="high">High</option>
