@@ -99,12 +99,26 @@ CREATE TABLE IF NOT EXISTS daily_life_snapshots (
   relationship_summary  JSONB,
   story_summary         JSONB,
   cross_pillar_notes    JSONB,
+  hp_score              NUMERIC(5, 2) CHECK (hp_score IS NULL OR (hp_score >= 0 AND hp_score <= 100)),
+  mp_score              NUMERIC(5, 2) CHECK (mp_score IS NULL OR (mp_score >= 0 AND mp_score <= 100)),
+  pillar_scores         JSONB NOT NULL DEFAULT '{"focus":null,"finance":null,"health":null,"relationship":null,"story":null}'::jsonb,
+  xp_delta              INTEGER NOT NULL DEFAULT 0,
+  active_penalties      JSONB NOT NULL DEFAULT '[]'::jsonb,
+  rpg_state             JSONB NOT NULL DEFAULT '{}'::jsonb,
   generated_at          TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   created_at            TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   updated_at            TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   deleted_at            TIMESTAMPTZ,
   UNIQUE (user_id, snapshot_date)
 );
+
+-- Additive upgrades if an earlier revision of this contract was already applied.
+ALTER TABLE daily_life_snapshots ADD COLUMN IF NOT EXISTS hp_score NUMERIC(5, 2);
+ALTER TABLE daily_life_snapshots ADD COLUMN IF NOT EXISTS mp_score NUMERIC(5, 2);
+ALTER TABLE daily_life_snapshots ADD COLUMN IF NOT EXISTS pillar_scores JSONB NOT NULL DEFAULT '{"focus":null,"finance":null,"health":null,"relationship":null,"story":null}'::jsonb;
+ALTER TABLE daily_life_snapshots ADD COLUMN IF NOT EXISTS xp_delta INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE daily_life_snapshots ADD COLUMN IF NOT EXISTS active_penalties JSONB NOT NULL DEFAULT '[]'::jsonb;
+ALTER TABLE daily_life_snapshots ADD COLUMN IF NOT EXISTS rpg_state JSONB NOT NULL DEFAULT '{}'::jsonb;
 
 -- ------------------------------------------------------------
 -- 4. Privacy helper functions
@@ -382,7 +396,13 @@ BEGIN
     'finance', CASE WHEN antyo_domain_ai_read_allowed(uid, 'finance') THEN snap.finance_summary ELSE NULL END,
     'relationship', CASE WHEN antyo_domain_ai_read_allowed(uid, 'relationship') THEN snap.relationship_summary ELSE NULL END,
     'story', CASE WHEN antyo_domain_ai_read_allowed(uid, 'story') THEN snap.story_summary ELSE NULL END,
-    'cross_pillar_notes', snap.cross_pillar_notes
+    'cross_pillar_notes', snap.cross_pillar_notes,
+    'hp_score', CASE WHEN antyo_domain_ai_read_allowed(uid, 'health') THEN snap.hp_score ELSE NULL END,
+    'mp_score', CASE WHEN antyo_domain_ai_read_allowed(uid, 'health') THEN snap.mp_score ELSE NULL END,
+    'pillar_scores', snap.pillar_scores,
+    'xp_delta', snap.xp_delta,
+    'active_penalties', snap.active_penalties,
+    'rpg_state', snap.rpg_state
   );
 END;
 $$ LANGUAGE plpgsql STABLE;

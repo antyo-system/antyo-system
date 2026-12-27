@@ -43,6 +43,7 @@ Modular suite. One shared brain. Pillars unlock in this order:
 - Plan vs Reality dual-timeline
 - Honest CV tracking (on-device MediaPipe + CameraX)
 - 10,000-hour mastery
+- RPG Life System progression from real focus signals
 
 Public Focus lines that remain in use:
 
@@ -67,7 +68,10 @@ Weekly reflections are auto-generated from Focus (and later Health and other ena
 
 Passive sleep and stamina via Health Connect / wearables.
 
-This unlocks the first cross-pillar AI moment: low sleep + heavy schedule → the companion knows when to push and when to tell the user to rest.
+- **HP** — physical stamina and vitality
+- **MP** — mental focus and recovery energy
+
+HP and MP feed daily capacity in Focus. This unlocks the first cross-pillar AI moment: low sleep + heavy schedule → the companion knows when to push and when to tell the user to rest.
 
 ### 4. ANTYO Finance — Future Pillar
 
@@ -89,9 +93,26 @@ Time, energy, money, and relationships have different UX psychology. Separate ap
 
 ---
 
-## RPG Lore
+## ANTYO RPG Life System
 
-The 5-pillar Solo Leveling progression remains **progressive unlocks and lore**. It is not the public front door. The front door is ANTYO, led by Focus as the Identity Mirror.
+ANTYO’s RPG Life System is the progression language of the suite.
+
+| Mechanic | Meaning |
+| --- | --- |
+| **EXP** | Experience from real completed signals |
+| **Levels** | Character growth, including Focus mastery |
+| **Quests** | Daily, Main, and Side quests |
+| **Streaks** | Honest consistency across days |
+| **Cooldowns** | Recovery windows between demands |
+| **Penalties** | Consequences tied to real missed commitments |
+| **Rewards** | EXP, titles, unlocks, recognition |
+| **HP** | Health: physical stamina / vitality |
+| **MP** | Health: mental focus / recovery energy |
+| **5-Pillar Life Radar Chart** | Character sheet for Focus, Finance, Health, Relationship, Story |
+
+The radar chart is the core visual of holistic growth. The public front door remains ANTYO, led by Focus as the Identity Mirror.
+
+**Anti-burnout:** EXP, quests, and penalties come from real, low-friction signals. Sabbath Mode freezes streaks, quests, and penalties so rest is never punished.
 
 ---
 
@@ -105,7 +126,7 @@ Companions read cross-pillar context through the shared read-only layer. They ar
 | **Azel** | Brand and empathy |
 | **Kaori** | Personal companion |
 
-Example: low sleep (Health) + broken sleep timeblock (Focus) + a recent rupture (Relationship) → the companion responds with accurate, empathetic context, and only for domains the user has allowed.
+Example: low HP/MP (Health) + broken sleep timeblock (Focus) + a recent rupture (Relationship) → the companion responds with accurate, empathetic context, and only for domains the user has allowed.
 
 ---
 
@@ -114,4 +135,5 @@ Example: low sleep (Health) + broken sleep timeblock (Focus) + a recent rupture 
 - Direct, human, specific.
 - Identity and honesty over hustle dashboards.
 - Assistant energy. The user remains the director.
+- RPG language is welcome as ANTYO’s own Life System.
 - No surveillance framing, no cold acronym, no “optimize the human” tone on public surfaces.

@@ -19,7 +19,8 @@ Public name: **ANTYO**. Tagline: *Honest Life Mirrors for an AI That Truly Knows
 - **Flagship code** lives in [`antyo-mobile`](https://github.com/antyo-system/antyo-mobile) (`com.antyo.focus`), not in this Next.js preview.
 - **RLS identity:** `requesting_user_id()` from Clerk JWT `sub`. User ids are `TEXT`.
 - **Signals:** `life_signals` + `daily_life_snapshots`.
-- **Privacy:** per-domain flags and Sabbath Mode enforced at DB / RLS / API.
+- **RPG Life System:** EXP, Levels, Quests, Streaks, Cooldowns, Penalties, Rewards, HP/MP, 5-Pillar Life Radar Chart.
+- **Privacy:** per-domain flags and Sabbath Mode enforced at DB / RLS / API. Sabbath freezes streaks, quests, and penalties.
 - **AI:** read-only Context API / MCP (`get_daily_snapshot`, `get_recent_signals`, `get_cross_pillar_context`).
 
 ## Working in This Repo
