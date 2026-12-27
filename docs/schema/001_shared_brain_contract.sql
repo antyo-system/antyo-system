@@ -101,10 +101,10 @@ CREATE TABLE IF NOT EXISTS daily_life_snapshots (
   cross_pillar_notes    JSONB,
   hp_score              NUMERIC(5, 2) CHECK (hp_score IS NULL OR (hp_score >= 0 AND hp_score <= 100)),
   mp_score              NUMERIC(5, 2) CHECK (mp_score IS NULL OR (mp_score >= 0 AND mp_score <= 100)),
-  pillar_scores         JSONB NOT NULL DEFAULT '{"focus":null,"finance":null,"health":null,"relationship":null,"story":null}'::jsonb,
-  xp_delta              INTEGER NOT NULL DEFAULT 0 CHECK (xp_delta >= 0),
-  active_statuses       JSONB NOT NULL DEFAULT '[]'::jsonb,
-  rpg_state             JSONB NOT NULL DEFAULT '{}'::jsonb,
+  pillar_scores         JSONB,
+  xp_delta              INTEGER CHECK (xp_delta IS NULL OR xp_delta >= 0),
+  active_statuses       JSONB,
+  rpg_state             JSONB,
   generated_at          TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   created_at            TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   updated_at            TIMESTAMPTZ NOT NULL DEFAULT NOW(),
@@ -115,10 +115,14 @@ CREATE TABLE IF NOT EXISTS daily_life_snapshots (
 -- Additive upgrades if an earlier revision of this contract was already applied.
 ALTER TABLE daily_life_snapshots ADD COLUMN IF NOT EXISTS hp_score NUMERIC(5, 2);
 ALTER TABLE daily_life_snapshots ADD COLUMN IF NOT EXISTS mp_score NUMERIC(5, 2);
-ALTER TABLE daily_life_snapshots ADD COLUMN IF NOT EXISTS pillar_scores JSONB NOT NULL DEFAULT '{"focus":null,"finance":null,"health":null,"relationship":null,"story":null}'::jsonb;
-ALTER TABLE daily_life_snapshots ADD COLUMN IF NOT EXISTS xp_delta INTEGER NOT NULL DEFAULT 0;
-ALTER TABLE daily_life_snapshots ADD COLUMN IF NOT EXISTS active_statuses JSONB NOT NULL DEFAULT '[]'::jsonb;
-ALTER TABLE daily_life_snapshots ADD COLUMN IF NOT EXISTS rpg_state JSONB NOT NULL DEFAULT '{}'::jsonb;
+ALTER TABLE daily_life_snapshots ADD COLUMN IF NOT EXISTS pillar_scores JSONB;
+ALTER TABLE daily_life_snapshots ADD COLUMN IF NOT EXISTS xp_delta INTEGER;
+ALTER TABLE daily_life_snapshots ADD COLUMN IF NOT EXISTS active_statuses JSONB;
+ALTER TABLE daily_life_snapshots ADD COLUMN IF NOT EXISTS rpg_state JSONB;
+ALTER TABLE daily_life_snapshots ALTER COLUMN pillar_scores DROP NOT NULL;
+ALTER TABLE daily_life_snapshots ALTER COLUMN xp_delta DROP NOT NULL;
+ALTER TABLE daily_life_snapshots ALTER COLUMN active_statuses DROP NOT NULL;
+ALTER TABLE daily_life_snapshots ALTER COLUMN rpg_state DROP NOT NULL;
 
 -- Migrate legacy penalty column if an earlier contract revision created it.
 DO $$
@@ -141,9 +145,8 @@ BEGIN
     ELSE
       UPDATE daily_life_snapshots
       SET active_statuses = active_penalties
-      WHERE active_statuses = '[]'::jsonb
-        AND active_penalties IS NOT NULL
-        AND active_penalties <> '[]'::jsonb;
+      WHERE active_statuses IS NULL
+        AND active_penalties IS NOT NULL;
       ALTER TABLE daily_life_snapshots DROP COLUMN active_penalties;
     END IF;
   END IF;

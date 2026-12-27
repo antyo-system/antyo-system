@@ -20,7 +20,9 @@ Modern life is fragmented across disconnected apps: timers, expense trackers, he
 
 ## The Solution
 
-A modular suite of focused apps (**Federated Apps**), each sharp in one life domain, backed by one identity and one **Shared Brain** (`life_signals` + `daily_life_snapshots`). The suite pairs that brain with a humane RPG Life System, Per-Domain Privacy, and Sabbath Mode.
+A user downloads focused standalone mobile apps, starting with **ANTYO Focus** and later **ANTYO Finance**. Those apps share one account and one database behind the scenes — like Google Workspace — so life data connects automatically without bloating one giant app.
+
+The suite is backed by one **Shared Brain** (`life_signals` + `daily_life_snapshots`), a staged Progression System, Per-Domain Privacy, and Sabbath Mode.
 
 ---
 
@@ -44,13 +46,11 @@ Build pillars as standalone apps. Keep one Clerk `user_id` and one Supabase Post
                               |
                               v
               AI Companion Context API / MCP (read-only)
-              Azul · Azel · Kaori
                               |
                               v
-                 ANTYO RPG Life System
-                 EXP · Levels · Quests · Streaks
-                 Soft Stakes · Statuses · Recovery Quests
-                 HP / MP · 5-Pillar Life Radar Chart
+                 Progression System
+                 Phase 1: Mastery Level · Radar · Streak · Weekly Story
+                 Later: Quests · Soft Stakes · Statuses · HP/MP
 ```
 
 | Layer | Role |
@@ -61,7 +61,7 @@ Build pillars as standalone apps. Keep one Clerk `user_id` and one Supabase Post
 | **Signal layer** | `life_signals` + `daily_life_snapshots` for cross-pillar context. |
 | **Story** | Auto-generated weekly reflections from real data. |
 | **AI companions** | Read-only Context API / MCP. No per-app custom LLM rebuild. |
-| **RPG Life System** | EXP, Levels, Quests, Streaks, Cooldowns, Soft Stakes, humane Statuses, Recovery Quests, Rewards, HP/MP, and the 5-Pillar Life Radar Chart. |
+| **Progression System** | Phase 1: Mastery Level, 5-Pillar Life Radar Chart, Consistency/Streak, Weekly Story Review. Later phases add optional signal-gated mechanics. |
 
 ---
 
@@ -81,26 +81,30 @@ The public front door is **ANTYO**, led by Focus. The **5-Pillar Life Radar Char
 
 ---
 
-## ANTYO RPG Life System
+## Progression System
 
-ANTYO treats growth as a life-game with honest inputs and humane recovery.
+Progression lives inside ANTYO. It is staged so Phase 1 stays light.
+
+### Phase 1 — Core now
 
 | Mechanic | Role |
 | --- | --- |
-| **EXP** | Earned from real completed signals. Earned EXP and Levels are never deducted. |
-| **Levels** | Character progression across the suite. Focus already ships a 10,000-hour mastery ladder. |
-| **Quests** | Daily, Main, and Side quests generated from real plans and signals. |
-| **Streaks** | Consistency across days of honest execution. Missed days do not strip earned progress. |
-| **Cooldowns** | Recovery windows so the system does not demand endless output. |
-| **Soft Stakes** | Timed Weekly Quests / Challenges unlock bonus rewards only when completed on time. Plan vs Reality stays an honest mirror. Opportunity cost is the tension. |
-| **Statuses** | Humane buffs and debuffs such as `low_stamina`, `recovery_mode`, and `deep_flow`. |
-| **Recovery Quests** | Lightweight returns, e.g. “Complete one 15-minute focus block to restore rhythm.” |
-| **Rewards** | EXP, titles, unlocks, and companion recognition for real progress. |
-| **HP** | Physical stamina. Rest refills HP. |
-| **MP** | Focus / mental energy. Deep work spends MP; rest refills it. |
-| **5-Pillar Life Radar Chart** | Character sheet for `Focus`, `Finance`, `Health`, `Relationship`, and `Story`. Unreleased axes stay fogged. |
+| **Mastery Level** | 10,000-hour ladder from honest Focus sessions. Earned Levels are never deducted. |
+| **5-Pillar Life Radar Chart** | Character sheet for `Focus`, `Finance`, `Health`, `Relationship`, and `Story`. Unreleased pillars render as Locked / Fogged Territory. |
+| **Consistency / Streak** | Lightweight day-to-day consistency. Missed days do not strip earned progress. |
+| **Weekly Story Review** | Auto-generated weekly arc from real Focus data. |
 
-**Anti-burnout guardrail:** EXP and quests come from real, low-friction signals. Tough days become statuses and recovery quests, so opening the app while struggling stays safe. **Sabbath Mode** freezes streaks, quests, and status pressure so rest is never punished.
+### Later phases — Signal-gated / optional
+
+| Mechanic | Role |
+| --- | --- |
+| **Quests** | Daily, Main, and Side quests from real plans and signals. |
+| **Soft Stakes** | Timed Weekly Quests / Challenges unlock bonus rewards only when completed on time. |
+| **Statuses** | Humane buffs and debuffs in `active_statuses`, such as `low_stamina`, `recovery_mode`, and `deep_flow`. |
+| **Recovery Quests** | Lightweight returns, e.g. “Complete one 15-minute focus block to restore rhythm.” |
+| **HP / MP** | Gated to Phase 3 Health passive signals. Rest refills HP/MP; deep work spends MP. |
+
+**Anti-burnout guardrail:** progression comes from real, low-friction signals. Later-phase statuses and recovery quests keep tough days safe. **Sabbath Mode** freezes streaks and later-phase quest pressure so rest is never punished.
 
 ---
 
@@ -131,8 +135,8 @@ Full triage: [`docs/REPO_GOVERNANCE.md`](docs/REPO_GOVERNANCE.md).
 | Document | Purpose |
 | --- | --- |
 | [`docs/MASTER_PLAN.md`](docs/MASTER_PLAN.md) | Phased execution roadmap |
-| [`docs/CORE_CONTRACT.md`](docs/CORE_CONTRACT.md) | Shared identity, schema, signals, privacy, RPG fields, MCP contract |
-| [`docs/BRAND_ARCHITECTURE.md`](docs/BRAND_ARCHITECTURE.md) | Public name, tagline, pillar positioning, RPG Life System |
+| [`docs/CORE_CONTRACT.md`](docs/CORE_CONTRACT.md) | Shared identity, schema, signals, privacy, progression fields, MCP contract |
+| [`docs/BRAND_ARCHITECTURE.md`](docs/BRAND_ARCHITECTURE.md) | Public name, tagline, pillar positioning, Progression System |
 | [`docs/REPO_GOVERNANCE.md`](docs/REPO_GOVERNANCE.md) | Repo roles and change rules |
 | [`docs/schema/001_shared_brain_contract.sql`](docs/schema/001_shared_brain_contract.sql) | Additive Supabase migration for the shared brain |
 
@@ -160,8 +164,7 @@ npm run build
 - Ship Play Store parity at **v1.34.3**
 - Tighten the store listing
 - Establish the Shared Brain schema contract
-- Keep the RPG Life System honest: EXP, Levels, Quests, Streaks, Soft Stakes, and Recovery Quests from real Focus signals
-- Render unreleased radar pillars as Locked / Fogged Territory
+- Ship Phase 1 progression: Mastery Level, fogged 5-Pillar Life Radar Chart, lightweight Consistency/Streak
 - Add auto-generated **Weekly Story Review** from Focus data
 
 ---

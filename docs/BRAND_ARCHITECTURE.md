@@ -45,7 +45,7 @@ Modular suite. One shared brain. Pillars unlock in this order:
 - Plan vs Reality dual-timeline
 - Honest CV tracking (on-device MediaPipe + CameraX)
 - 10,000-hour mastery
-- RPG Life System progression from real focus signals
+- Phase 1 progression: Mastery Level, fogged radar, Consistency/Streak
 
 Public Focus lines that remain in use:
 
@@ -102,30 +102,34 @@ Time, energy, money, and relationships have different UX psychology. Separate ap
 
 ---
 
-## ANTYO RPG Life System
+## Progression System
 
-ANTYO’s RPG Life System is the progression language of the suite.
+Progression is part of ANTYO. It is staged so the public product stays honest about what ships now.
+
+### Phase 1 — Core now
 
 | Mechanic | Meaning |
 | --- | --- |
-| **EXP** | Experience from real completed signals. Earned EXP is never deducted. |
-| **Levels** | Character growth, including Focus mastery. Earned Levels stay. |
+| **Mastery Level** | 10,000-hour ladder. Earned Levels stay. |
+| **5-Pillar Life Radar Chart** | Character sheet for Focus, Finance, Health, Relationship, Story |
+| **Consistency / Streak** | Lightweight honest consistency across days |
+| **Weekly Story Review** | Auto-generated weekly arc from real data |
+
+### Later phases — Signal-gated / optional
+
+| Mechanic | Meaning |
+| --- | --- |
 | **Quests** | Daily, Main, and Side quests |
-| **Streaks** | Honest consistency across days |
-| **Cooldowns** | Recovery windows between demands |
 | **Soft Stakes** | Timed Weekly Quests / Challenges; bonus rewards only if completed on time |
 | **Statuses** | Humane buffs and debuffs: `low_stamina`, `recovery_mode`, `deep_flow` |
 | **Recovery Quests** | Lightweight returns after tough days |
-| **Rewards** | EXP, titles, unlocks, recognition |
-| **HP** | Physical stamina / vitality |
-| **MP** | Focus / mental energy |
-| **5-Pillar Life Radar Chart** | Character sheet for Focus, Finance, Health, Relationship, Story |
+| **HP / MP** | Gated to Phase 3 Health passive signals |
 
 Unreleased radar pillars render as **Locked / Fogged Territory**, never as empty zero axes.
 
 The public front door remains ANTYO, led by Focus as the Identity Mirror.
 
-**Anti-burnout:** EXP and quests come from real, low-friction signals. Tough days become statuses and recovery quests. Sabbath Mode freezes streaks, quests, and status pressure so rest is never punished.
+**Anti-burnout:** progression comes from real, low-friction signals. Later-phase statuses and recovery quests keep tough days safe. Sabbath Mode freezes streaks and later-phase quest pressure so rest is never punished.
 
 ---
 
@@ -143,11 +147,14 @@ The Long-Term Vision in `README.md` remains the 5-year North Star. Store copy an
 
 Companions read cross-pillar context through the shared read-only layer. They are not rebuilt as a custom chat inside each app.
 
+Public guidance personas:
+
 | Companion | Role |
 | --- | --- |
 | **Azul** | Strategy and tech |
 | **Azel** | Brand and empathy |
-| **Kaori** | Personal companion |
+
+The technical layer is the **AI Companion Context API / MCP (read-only)**.
 
 Example: heavy Focus load + unexpected spend (Finance) → the companion can name the Time + Money pattern, and only for domains the user has allowed. Later, low HP/MP can join that context.
 
@@ -158,6 +165,6 @@ Example: heavy Focus load + unexpected spend (Finance) → the companion can nam
 - Direct, human, specific.
 - Identity and honesty over hustle dashboards.
 - Assistant energy. The user remains the director.
-- RPG language is welcome as ANTYO’s own Life System.
+- Progression language stays inside ANTYO and matches what has shipped.
 - Recovery language over punishment language.
 - No surveillance framing, no cold acronym, no “optimize the human” tone on public surfaces.

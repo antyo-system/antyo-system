@@ -23,21 +23,25 @@ Every app shares **one Clerk `user_id`** and **one Supabase PostgreSQL project**
 
 ---
 
-## ANTYO RPG Life System
+## Progression System
 
-The suite keeps a full RPG Life System as the progression layer:
+Progression lives inside ANTYO. It is staged by phase.
 
-- **EXP, Levels, Quests (Daily / Main / Side), Streaks, Cooldowns, Rewards**
-- **Soft Stakes:** timed Weekly Quests / Challenges unlock bonus rewards only when completed on time
-- **Humane Statuses** (`low_stamina`, `recovery_mode`, `deep_flow`) and **Recovery Quests**
-- **HP & MP** for self-regulation: rest refills HP/MP; deep work spends MP
-- **5-Pillar Life Radar Chart** (`Focus`, `Finance`, `Health`, `Relationship`, `Story`)
+### Phase 1 — Core now
 
-Earned EXP and Levels are never deducted. Missed days do not harshly punish the user. Unreleased radar pillars render as Locked / Fogged Territory.
+- **Mastery Level** on the 10,000-hour ladder
+- **5-Pillar Life Radar Chart** (`Focus`, `Finance`, `Health`, `Relationship`, `Story`), with unreleased pillars rendered as Locked / Fogged Territory
+- Lightweight **Consistency / Streak**
+- Auto **Weekly Story Review**
 
-XP and quests come from real, low-friction signals. Sabbath Mode freezes streaks, quests, and status pressure so rest is never punished.
+### Later phases — Signal-gated / optional
 
-Phase 1 runs the RPG loop on Focus signals and fogs unreleased radar axes. Phase 2 unlocks Finance. Phase 3 unlocks Health HP/MP and Relationship.
+- **Quests**, **Soft Stakes**, humane **Statuses** (`active_statuses`), and **Recovery Quests**
+- **HP & MP**, explicitly gated to Phase 3 Health passive signals
+
+Earned Levels are never deducted. Missed days do not harshly punish the user. Sabbath Mode freezes streaks and later-phase quest pressure so rest is never punished.
+
+Phase 1 fogs unreleased radar axes. Phase 2 unlocks Finance. Phase 3 unlocks Health HP/MP and Relationship.
 
 ---
 
@@ -51,19 +55,20 @@ Phase 1 runs the RPG loop on Focus signals and fogs unreleased radar axes. Phase
 - Store listing tightened. Short description:
   > Honest focus timer & Plan vs Reality calendar. Build your 10,000-hour identity.
 - Shared Brain schema contract published and applied additively on the existing Clerk + Supabase project, including the `life_signals` migration.
-- RPG Life System remains live on Focus: EXP, Levels, Daily / Main / Side quests, Streaks, Cooldowns, Soft Stakes, Statuses, Recovery Quests, and Rewards from honest focus signals.
+- Phase 1 Progression System on Focus: Mastery Level, fogged 5-Pillar Life Radar Chart, lightweight Consistency/Streak.
 - Auto-generated **Weekly Story Review** from Focus data (no daily journal form).
 - Radar chart shows Focus (and Story when available); Finance, Health, and Relationship render as Locked / Fogged Territory.
+- Future-ready snapshot fields (`active_statuses`, `hp_score`, `mp_score`, `pillar_scores`, `xp_delta`) stay optional/nullable so Phase 1 does not carry bloat.
 
 ### Workstreams
 
 | Stream | Deliverable |
 | --- | --- |
 | Flagship | Keep Focus honest: CV timer, Plan vs Reality dual-timeline, 10,000-hour mastery. |
-| RPG | Drive EXP, Levels, Quests, Streaks, Soft Stakes, Statuses, Recovery Quests, and Rewards from real Focus signals. Never deduct earned EXP or Levels. |
+| Progression | Ship Mastery Level, fogged radar, and lightweight Consistency/Streak from real Focus signals. Never deduct earned Levels. |
 | Identity | Preserve Clerk Third-Party Auth and `requesting_user_id()` RLS on `users`, `skills`, `pillars`, `plans`, `sessions`, `projects`, `milestones`, `tasks`, `user_settings`, `sync_events`. |
-| Contract | Apply [`schema/001_shared_brain_contract.sql`](schema/001_shared_brain_contract.sql): `domain_privacy_settings`, `life_signals`, `daily_life_snapshots` including RPG snapshot fields and `active_statuses`. |
-| Story | Generate a weekly arc from Focus sessions, plans, discipline score, and RPG progress. User reads and optionally annotates. |
+| Contract | Apply [`schema/001_shared_brain_contract.sql`](schema/001_shared_brain_contract.sql): `domain_privacy_settings`, `life_signals`, `daily_life_snapshots` with optional progression fields. |
+| Story | Generate a weekly arc from Focus sessions, plans, discipline score, and Mastery Level. User reads and optionally annotates. |
 | Radar | Keep all five `pillar_scores` in the data model. Unreleased pillars render as fogged territory. |
 | Privacy | Sabbath Mode and per-domain controls enforced in schema, RLS, and API — even while only Focus is live. |
 | Brand | Public copy uses **ANTYO** and Focus as *The Identity Mirror*. Play Store copy stays scoped to shipped Focus features. |
@@ -72,9 +77,9 @@ Phase 1 runs the RPG loop on Focus signals and fogs unreleased radar axes. Phase
 
 - Play Store build matches v1.34.3 product behavior.
 - Shared Brain tables exist with RLS, indexes, and `updated_at` triggers.
-- Focus RPG progression still awards EXP and tracks quests/streaks from real sessions.
+- Focus progression tracks Mastery Level and Consistency/Streak from real sessions.
 - A signed-in user can receive a weekly Story review generated from Focus signals.
-- Sabbath Mode blocks new signal ingestion, freezes RPG streaks/quests/status pressure, and blocks AI context reads.
+- Sabbath Mode blocks new signal ingestion, freezes streaks, and blocks AI context reads.
 
 ---
 
@@ -98,7 +103,7 @@ Master Time first, then Money. Finance ships as a standalone app with zero hardw
 | Capture | CSV/statement import, receipt scan, 2-tap quick-add. Manual ledger only as fallback. |
 | Snapshot | Daily snapshot includes Focus load and Finance summary. |
 | AI loop | Read-only Context API / MCP: `get_daily_snapshot`, `get_recent_signals`, `get_cross_pillar_context`. |
-| Privacy | Finance domain can be disabled independently. Sabbath still pauses ingestion, RPG ticks, and AI reads. |
+| Privacy | Finance domain can be disabled independently. Sabbath still pauses ingestion, progression ticks, and AI reads. |
 
 ### Exit criteria
 
@@ -129,7 +134,7 @@ Expand after Focus + Finance + AI retention is proven.
 | Health | Standalone Health app. Passive-first capture. HP/MP power statuses such as `low_stamina` and `recovery_mode`. |
 | Relationship | Standalone relationship app. Low-friction reflection signals over CRM-style busywork. |
 | Radar | `pillar_scores` JSONB covers all five pillars as live axes. |
-| Story | Weekly narrative can weave Focus, Finance, Health, Relationship, and RPG progress when permitted. |
+| Story | Weekly narrative can weave Focus, Finance, Health, Relationship, and progression when permitted. |
 | MCP | Same read-only tools; broader domain coverage; privacy filters unchanged. |
 
 ### Exit criteria
@@ -147,8 +152,8 @@ After the suite is real:
 
 - Shared ANTYO account across installed apps.
 - Super-subscription that unlocks the suite without collapsing apps into one Super App.
-- Companion layer (Azul, Azel, Kaori) as the cross-app intelligence surface.
-- RPG Life System unlocks, titles, and radar progression across the full suite.
+- AI Companion Context API / MCP (read-only) as the cross-app intelligence surface. Public guidance personas remain Azul & Azel.
+- Progression System unlocks, titles, and radar progression across the full suite.
 
 ---
 
@@ -159,7 +164,7 @@ After the suite is real:
 - Manual daily journal forms as the Story core loop.
 - Day-1 bank OAuth for Finance.
 - Hard penalties that deduct earned EXP or Levels.
-- RPG progress that depends on tedious manual forms.
+- Progression that depends on tedious manual forms.
 - Play Store copy that overpromises wearable, IoT, or unshipped pillars.
 - Public copy that leads with the retired acronym or a cold Life OS dashboard.
 
@@ -172,7 +177,7 @@ After the suite is real:
 | Product shape | Federated apps, shared brain |
 | Flagship | ANTYO Focus, live on Google Play |
 | Next pillar | Finance in Phase 2, then Health + Relationship in Phase 3 |
-| Progression | ANTYO RPG Life System with Soft Stakes, humane Statuses, and Recovery Quests |
+| Progression | Phase 1 Mastery Level, radar, streak, Weekly Story; later optional Quests, Soft Stakes, Statuses, Recovery Quests, and Phase 3 HP/MP |
 | Radar | All five pillars in data; unreleased axes fogged |
 | Story | Meta-layer; weekly auto-review from real data |
 | AI | One read-only Context API / MCP |

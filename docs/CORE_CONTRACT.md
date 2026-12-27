@@ -104,16 +104,16 @@ One row per user per local date. Pre-aggregated context for Story weekly review 
 | `timezone` | IANA zone used to bucket the day |
 | `focus_summary` / `health_summary` / `finance_summary` / `relationship_summary` / `story_summary` | JSONB per domain; `NULL` if no data or domain withheld |
 | `cross_pillar_notes` | Optional derived hints (e.g. sleep vs planned load) |
-| `hp_score` | HP: physical stamina / vitality, 0–100. Rest refills HP. |
-| `mp_score` | MP: focus / mental energy, 0–100. Deep work spends MP; rest refills it. |
-| `pillar_scores` | JSONB character sheet for the 5-Pillar Life Radar Chart |
-| `xp_delta` | EXP gained on that local date. Earned EXP is never deducted. |
-| `active_statuses` | JSONB list of buffs, humane debuffs, and active recovery quests |
-| `rpg_state` | JSONB summary: level, EXP, quests, streaks, cooldowns, soft stakes, rewards |
+| `hp_score` | Optional/nullable. Phase 3 HP from Health passive signals. |
+| `mp_score` | Optional/nullable. Phase 3 MP from Health passive signals. |
+| `pillar_scores` | Optional/nullable JSONB character sheet for the 5-Pillar Life Radar Chart |
+| `xp_delta` | Optional/nullable. Later-phase EXP gained on that local date. Earned EXP is never deducted. |
+| `active_statuses` | Optional/nullable JSONB list of later-phase buffs, humane debuffs, and recovery quests |
+| `rpg_state` | Optional/nullable JSONB summary for later-phase progression |
 
 Unique: `(user_id, snapshot_date)`.
 
-Phase 1 snapshots may contain Focus + Story only. Phase 2 fills `finance_summary`. Phase 3 fills Health (`health_summary`, `hp_score`, `mp_score`) and Relationship.
+Phase 1 snapshots may contain Focus + Story, Mastery Level, streak, and fogged `pillar_scores`. Phase 2 fills `finance_summary`. Phase 3 fills Health (`health_summary`, `hp_score`, `mp_score`) and Relationship. Later-phase fields stay null until those signals exist.
 
 `pillar_scores` shape:
 
@@ -154,7 +154,7 @@ For each domain (`focus`, `health`, `finance`, `relationship`, `story`):
 | --- | --- |
 | `*_ingest_enabled` | App must not write new `life_signals` for that domain |
 | `*_ai_read_enabled` | Companion / MCP must omit that domain |
-| `*_gamification_enabled` | No EXP, levels, quests, streaks, statuses, recovery quests, rewards, or RPG feedback for that domain |
+| `*_gamification_enabled` | No EXP, levels, quests, streaks, statuses, recovery quests, rewards, or progression feedback for that domain |
 
 Relationship and Story AI-read default to **off** until the user opts in. Focus ingest defaults to **on** so the flagship loop works. Finance ingest defaults to **on** once the user starts Finance. Health ingest defaults to **on** once the user connects Health, still independently revocable.
 
@@ -181,42 +181,44 @@ Apps must check settings before local gamification. The database still rejects s
 
 ---
 
-## 5. ANTYO RPG Life System
+## 5. Progression System
 
-The shared brain stores enough RPG state for every app and companion to render the same character.
+The shared brain stores enough progression state for every app and companion to render the same character. Phase 1 stays small. Later mechanics are optional and signal-gated.
 
-### Mechanics
+### Phase 1 — Core now
 
-| Field / mechanic | Contract rule |
+| Mechanic | Contract rule |
 | --- | --- |
-| **EXP** | Awarded from real `life_signals`, never from empty form fills. Never deducted. |
-| **Levels** | Derived from cumulative EXP; Focus mastery remains the flagship ladder. Never reduced as punishment. |
-| **Quests** | Daily, Main, and Side quests; completion is signal-backed |
-| **Streaks** | Advance only on honest qualifying days. A missed day does not strip earned EXP or Levels. |
-| **Cooldowns** | Recovery windows after intense load |
-| **Soft Stakes** | Timed Weekly Quests / Challenges grant bonus rewards only when completed on time |
-| **Statuses** | Buffs and humane debuffs in `active_statuses` (`low_stamina`, `recovery_mode`, `deep_flow`) |
-| **Recovery Quests** | Lightweight returns stored in `active_statuses` |
-| **Rewards** | EXP, titles, unlocks; recorded in `rpg_state` |
-| **HP** | `daily_life_snapshots.hp_score`; rest refills HP |
-| **MP** | `daily_life_snapshots.mp_score`; deep work spends MP, rest refills it |
+| **Mastery Level** | Focus 10,000-hour ladder from real sessions. Never reduced as punishment. |
 | **Radar** | `pillar_scores` for Focus, Finance, Health, Relationship, Story; unreleased axes fogged |
+| **Consistency / Streak** | Lightweight streak from honest qualifying days. A missed day does not strip earned Levels. |
+| **Weekly Story Review** | Auto-generated from Focus signals |
 
-HP and MP are self-regulation meters. Low HP or MP should reduce the honest ask for the day and may open a Recovery Quest. They never become a reason to fear opening the app.
+### Later phases — Signal-gated / optional
+
+| Mechanic | Contract rule |
+| --- | --- |
+| **Quests** | Daily, Main, and Side quests; completion is signal-backed |
+| **Soft Stakes** | Timed Weekly Quests / Challenges grant bonus rewards only when completed on time |
+| **Statuses** | Buffs and humane debuffs in nullable `active_statuses` |
+| **Recovery Quests** | Lightweight returns stored in nullable `active_statuses` |
+| **HP / MP** | Nullable `hp_score` / `mp_score`, gated to Phase 3 Health passive signals |
+| **EXP** | Nullable `xp_delta`; awarded from real `life_signals`. Never deducted. |
 
 ### Guardrails
 
 - Gamification reads `domain_privacy_settings.*_gamification_enabled`.
-- Sabbath Mode freezes EXP ticks, streak changes, quest expiry, and status pressure.
+- Sabbath Mode freezes streak changes and later-phase quest/status pressure.
 - Hard penalties are forbidden: no EXP deduction, no Level loss, no harsh missed-day punishment.
-- Companions may read RPG snapshot fields through `get_daily_snapshot` when Sabbath is off.
-- Apps must not invent a second EXP ledger outside this contract.
+- Companions may read progression snapshot fields through `get_daily_snapshot` when Sabbath is off.
+- Apps must not invent a second progression ledger outside this contract.
+- Phase 1 writers may leave `active_statuses`, `hp_score`, `mp_score`, and `xp_delta` null.
 
 ---
 
 ## 6. AI Companion / MCP Contract (Read-Only)
 
-Companions (Azul, Azel, Kaori) never write life data through this contract. They call a Context API or MCP server that uses the caller’s Clerk JWT.
+The AI Companion Context API / MCP (read-only) never writes life data through this contract. Callers use the user’s Clerk JWT. Public guidance personas, where described, are Azul & Azel.
 
 ### Tools
 
@@ -277,7 +279,7 @@ SQL helpers for these reads are in the shared-brain migration.
 3. Keep domain tables local-first; emit `life_signals` after a successful local write.
 4. Use the contract’s `domain` and `signal_type` strings.
 5. Check `domain_privacy_settings` before ingest and gamification.
-6. Write RPG progress from real signals into the shared snapshot fields.
+6. Write Phase 1 progression from real signals. Leave later-phase snapshot fields null until those signals exist.
 7. Never create a second user id space.
 8. Never add a parallel privacy table.
 

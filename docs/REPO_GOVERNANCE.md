@@ -68,7 +68,7 @@ Learning repos, client work, and unrelated products under the same GitHub user a
 
 ## Change Rules
 
-1. **Contract first.** Schema, RLS, signal types, privacy flags, RPG fields, and MCP tools change in this repo before apps depend on them.
+1. **Contract first.** Schema, RLS, signal types, privacy flags, progression fields, and MCP tools change in this repo before apps depend on them.
 2. **One brain.** New apps use the existing Clerk instance and Supabase project.
 3. **No silent forks.** Do not copy Focus tables into a new database.
 4. **Additive migrations.** Prefer new tables/columns. Soft-delete instead of hard-delete.

@@ -19,9 +19,9 @@ Public name: **ANTYO**. Tagline: *Honest Life Mirrors for an AI That Truly Knows
 - **Flagship code** lives in [`antyo-mobile`](https://github.com/antyo-system/antyo-mobile) (`com.antyo.focus`), not in this Next.js preview.
 - **RLS identity:** `requesting_user_id()` from Clerk JWT `sub`. User ids are `TEXT`.
 - **Signals:** `life_signals` + `daily_life_snapshots`.
-- **RPG Life System:** EXP, Levels, Quests, Streaks, Cooldowns, Soft Stakes, humane Statuses, Recovery Quests, Rewards, HP/MP, 5-Pillar Life Radar Chart. Unreleased radar axes render as Locked / Fogged Territory.
-- **Privacy:** per-domain flags and Sabbath Mode enforced at DB / RLS / API. Sabbath freezes streaks, quests, and status pressure.
-- **AI:** read-only Context API / MCP (`get_daily_snapshot`, `get_recent_signals`, `get_cross_pillar_context`).
+- **Progression System:** Phase 1 ships Mastery Level, fogged 5-Pillar Life Radar Chart, Consistency/Streak, and Weekly Story Review. Later optional mechanics include Quests, Soft Stakes, `active_statuses`, Recovery Quests, and Phase 3 HP/MP.
+- **Privacy:** per-domain flags and Sabbath Mode enforced at DB / RLS / API. Sabbath freezes streaks and later-phase quest pressure.
+- **AI:** AI Companion Context API / MCP (read-only): `get_daily_snapshot`, `get_recent_signals`, `get_cross_pillar_context`. Public guidance personas are Azul & Azel.
 
 ## Working in This Repo
 
