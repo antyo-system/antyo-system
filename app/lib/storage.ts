@@ -199,16 +199,49 @@ const DEFAULT_AI_MESSAGES: AIMessage[] = [
   },
 ];
 
+const snapshotCache = new Map<string, unknown>();
+const storageListeners = new Set<() => void>();
+
+export function subscribeStorage(listener: () => void): () => void {
+  storageListeners.add(listener);
+  if (typeof window !== "undefined") {
+    window.addEventListener("storage", listener);
+  }
+  return () => {
+    storageListeners.delete(listener);
+    if (typeof window !== "undefined") {
+      window.removeEventListener("storage", listener);
+    }
+  };
+}
+
+function emitStorageChange(): void {
+  storageListeners.forEach((listener) => listener());
+}
+
+export const SERVER_STATS = DEFAULT_STATS;
+export const SERVER_SABBATH = DEFAULT_SABBATH;
+export const SERVER_TASKS = DEFAULT_TASKS;
+export const SERVER_TRANSACTIONS = DEFAULT_TRANSACTIONS;
+export const SERVER_HEALTH_LOGS = DEFAULT_HEALTH_LOGS;
+export const SERVER_CONTACTS = DEFAULT_CONTACTS;
+export const SERVER_JOURNAL = DEFAULT_JOURNAL;
+
 // Generic LocalStorage Loader with Default Fallback
 function getItem<T>(key: string, defaultVal: T): T {
   if (typeof window === "undefined") return defaultVal;
+  if (snapshotCache.has(key)) return snapshotCache.get(key) as T;
   try {
     const raw = localStorage.getItem(key);
     if (!raw) {
-      localStorage.setItem(key, JSON.stringify(defaultVal));
-      return defaultVal;
+      const seeded = structuredClone(defaultVal);
+      localStorage.setItem(key, JSON.stringify(seeded));
+      snapshotCache.set(key, seeded);
+      return seeded;
     }
-    return JSON.parse(raw) as T;
+    const parsed = JSON.parse(raw) as T;
+    snapshotCache.set(key, parsed);
+    return parsed;
   } catch {
     return defaultVal;
   }
@@ -218,6 +251,8 @@ function setItem<T>(key: string, value: T): void {
   if (typeof window === "undefined") return;
   try {
     localStorage.setItem(key, JSON.stringify(value));
+    snapshotCache.set(key, value);
+    emitStorageChange();
   } catch (e) {
     console.error("Failed to save to localStorage", e);
   }

@@ -1,12 +1,14 @@
 "use client";
 
-import { useState, useEffect, useMemo } from "react";
+import { useState, useMemo, useSyncExternalStore } from "react";
 import {
   type Session,
   loadSessions,
   deleteSession,
   updateSession,
   getTotalFocusMinutes,
+  subscribeSessions,
+  getServerSessions,
 } from "../lib/sessions";
 
 type ViewMode = "day" | "week";
@@ -236,13 +238,9 @@ export default function CalendarView({ refreshKey }: { refreshKey: number }) {
   const [view, setView] = useState<ViewMode>("day");
   const [currentDate, setCurrentDate] = useState(() => new Date());
   const [filter, setFilter] = useState<FilterType>("all");
-  const [sessions, setSessions] = useState<Session[]>([]);
+  const sessions = useSyncExternalStore(subscribeSessions, loadSessions, getServerSessions);
   const [selectedSession, setSelectedSession] = useState<Session | null>(null);
-
-  // Load sessions
-  useEffect(() => {
-    setSessions(loadSessions());
-  }, [refreshKey]);
+  void refreshKey;
 
   // Navigate
   function goToday() {
@@ -291,13 +289,11 @@ export default function CalendarView({ refreshKey }: { refreshKey: number }) {
   // Actions
   function handleDelete(id: string) {
     deleteSession(id);
-    setSessions(loadSessions());
     setSelectedSession(null);
   }
 
   function handleUpdate(id: string, newLabel: string) {
     updateSession(id, { label: newLabel });
-    setSessions(loadSessions());
     setSelectedSession((prev) => (prev?.id === id ? { ...prev, label: newLabel } : prev));
   }
 

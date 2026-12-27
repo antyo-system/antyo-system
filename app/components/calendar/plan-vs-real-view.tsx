@@ -272,7 +272,7 @@ export default function PlanVsRealView() {
               </label>
               <select
                 value={newCategory}
-                onChange={(e) => setNewCategory(e.target.value as any)}
+                onChange={(e) => setNewCategory(e.target.value as "deep" | "study" | "admin" | "creative")}
                 className="w-full rounded-xl border border-zinc-200 bg-zinc-50 p-2.5 text-xs text-zinc-900 focus:outline-none dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100"
               >
                 <option value="deep">Deep Work</option>

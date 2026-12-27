@@ -8,8 +8,8 @@ import SessionCompleteModal from "@/app/components/timer/session-complete-modal"
 import AIChatbotFAB from "@/app/components/ai-chatbot-fab";
 
 export const metadata: Metadata = {
-  title: "ANTYO System — Autonomous Life Operating System",
-  description: "Unified Life ERP optimizing time, money, health, relationships, and story.",
+  title: "ANTYO — Honest Life Mirrors",
+  description: "Honest Life Mirrors for an AI That Truly Knows You. Legacy web preview of the ANTYO suite.",
 };
 
 export default function RootLayout({

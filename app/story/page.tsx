@@ -1,13 +1,14 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { getJournalEntries, addJournalEntry } from "@/app/lib/storage";
+import { useState } from "react";
+import { getJournalEntries, addJournalEntry, SERVER_JOURNAL } from "@/app/lib/storage";
+import { useClientStore } from "@/app/lib/use-client-store";
 import { JournalEntry } from "@/app/lib/types";
 import { BookOpen, Sparkles, Plus, Tag, Heart, MessageSquare, Brain } from "lucide-react";
 import AIChatbot from "@/app/components/ai-chatbot";
 
 export default function StoryPage() {
-  const [journals, setJournals] = useState<JournalEntry[]>([]);
+  const journals = useClientStore(getJournalEntries, () => SERVER_JOURNAL);
   const [showModal, setShowModal] = useState(false);
 
   // Form state
@@ -16,15 +17,11 @@ export default function StoryPage() {
   const [tag, setTag] = useState<JournalEntry["tag"]>("reflection");
   const [emoji, setEmoji] = useState("🚀");
 
-  useEffect(() => {
-    setJournals(getJournalEntries());
-  }, []);
-
   const handleCreateEntry = (e: React.FormEvent) => {
     e.preventDefault();
     if (!title.trim() || !content.trim()) return;
 
-    const created = addJournalEntry({
+    addJournalEntry({
       date: new Date().toISOString().slice(0, 10),
       title,
       content,
@@ -32,7 +29,6 @@ export default function StoryPage() {
       moodEmoji: emoji,
     });
 
-    setJournals([created, ...journals]);
     setTitle("");
     setContent("");
     setShowModal(false);
@@ -140,7 +136,7 @@ export default function StoryPage() {
                 </label>
                 <select
                   value={tag}
-                  onChange={(e) => setTag(e.target.value as any)}
+                  onChange={(e) => setTag(e.target.value as JournalEntry["tag"])}
                   className="w-full rounded-2xl border border-zinc-800 bg-zinc-950 p-2.5 text-xs text-white focus:outline-none"
                 >
                   <option value="reflection">Reflection</option>

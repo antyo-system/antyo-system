@@ -1,9 +1,9 @@
 "use client";
 
 import { useTimer, AmbientSoundType } from "@/app/lib/timer-context";
-import { Volume2, VolumeX, CloudRain, Music, Radio, Zap } from "lucide-react";
+import { Volume2, VolumeX, CloudRain, Music, Radio, Zap, type LucideIcon } from "lucide-react";
 
-const SOUND_OPTIONS: { type: AmbientSoundType; label: string; icon: any }[] = [
+const SOUND_OPTIONS: { type: AmbientSoundType; label: string; icon: LucideIcon }[] = [
   { type: "none", label: "Mute", icon: VolumeX },
   { type: "rain", label: "Rainfall", icon: CloudRain },
   { type: "lofi", label: "Lo-Fi Beats", icon: Music },

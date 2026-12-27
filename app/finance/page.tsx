@@ -1,7 +1,8 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { getTransactions, addTransaction } from "@/app/lib/storage";
+import { useState } from "react";
+import { getTransactions, addTransaction, SERVER_TRANSACTIONS } from "@/app/lib/storage";
+import { useClientStore } from "@/app/lib/use-client-store";
 import { Transaction } from "@/app/lib/types";
 import {
   Wallet,
@@ -16,7 +17,7 @@ import {
 } from "lucide-react";
 
 export default function FinancePage() {
-  const [transactions, setTransactions] = useState<Transaction[]>([]);
+  const transactions = useClientStore(getTransactions, () => SERVER_TRANSACTIONS);
   const [showModal, setShowModal] = useState(false);
   const [filter, setFilter] = useState<"all" | "income" | "expense">("all");
 
@@ -27,15 +28,11 @@ export default function FinancePage() {
   const [category, setCategory] = useState<Transaction["category"]>("needs");
   const [notes, setNotes] = useState("");
 
-  useEffect(() => {
-    setTransactions(getTransactions());
-  }, []);
-
   const handleCreateTransaction = (e: React.FormEvent) => {
     e.preventDefault();
     if (!title.trim() || !amount) return;
 
-    const created = addTransaction({
+    addTransaction({
       title,
       amount: Number(amount),
       type,
@@ -44,7 +41,6 @@ export default function FinancePage() {
       notes,
     });
 
-    setTransactions([created, ...transactions]);
     setTitle("");
     setAmount("");
     setNotes("");
@@ -304,7 +300,7 @@ export default function FinancePage() {
               </label>
               <select
                 value={category}
-                onChange={(e) => setCategory(e.target.value as any)}
+                onChange={(e) => setCategory(e.target.value as Transaction["category"])}
                 className="w-full rounded-xl border border-zinc-200 bg-zinc-50 p-2.5 text-xs text-zinc-900 focus:outline-none dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100"
               >
                 <option value="needs">Needs (Fixed & Utilities)</option>

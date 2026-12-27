@@ -1,12 +1,13 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { getContacts, addContact } from "@/app/lib/storage";
+import { useState } from "react";
+import { getContacts, addContact, SERVER_CONTACTS } from "@/app/lib/storage";
+import { useClientStore } from "@/app/lib/use-client-store";
 import { Contact } from "@/app/lib/types";
 import { Users, UserPlus, Heart, MessageSquare, Shield, Clock } from "lucide-react";
 
 export default function RelationshipPage() {
-  const [contacts, setContacts] = useState<Contact[]>([]);
+  const contacts = useClientStore(getContacts, () => SERVER_CONTACTS);
   const [showModal, setShowModal] = useState(false);
 
   // New Contact State
@@ -15,15 +16,11 @@ export default function RelationshipPage() {
   const [role, setRole] = useState("");
   const [notes, setNotes] = useState("");
 
-  useEffect(() => {
-    setContacts(getContacts());
-  }, []);
-
   const handleCreateContact = (e: React.FormEvent) => {
     e.preventDefault();
     if (!name.trim()) return;
 
-    const created = addContact({
+    addContact({
       name,
       tier,
       role: role || "Network Connection",
@@ -32,7 +29,6 @@ export default function RelationshipPage() {
       notes,
     });
 
-    setContacts([created, ...contacts]);
     setName("");
     setRole("");
     setNotes("");
@@ -119,7 +115,7 @@ export default function RelationshipPage() {
 
               {c.notes && (
                 <p className="text-xs leading-relaxed text-zinc-600 dark:text-zinc-400">
-                  "{c.notes}"
+                  &quot;{c.notes}&quot;
                 </p>
               )}
             </div>
@@ -178,7 +174,7 @@ export default function RelationshipPage() {
               </label>
               <select
                 value={tier}
-                onChange={(e) => setTier(e.target.value as any)}
+                onChange={(e) => setTier(e.target.value as Contact["tier"])}
                 className="w-full rounded-xl border border-zinc-200 bg-zinc-50 p-2.5 text-xs text-zinc-900 focus:outline-none dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100"
               >
                 <option value="inner_circle">Inner Circle</option>

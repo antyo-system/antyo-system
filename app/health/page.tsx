@@ -1,12 +1,12 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { getHealthLogs, addHealthLog } from "@/app/lib/storage";
-import { HealthLog } from "@/app/lib/types";
+import { useState } from "react";
+import { getHealthLogs, addHealthLog, SERVER_HEALTH_LOGS } from "@/app/lib/storage";
+import { useClientStore } from "@/app/lib/use-client-store";
 import { Activity, Moon, Droplet, Dumbbell, Smile, Zap, Plus } from "lucide-react";
 
 export default function HealthPage() {
-  const [logs, setLogs] = useState<HealthLog[]>([]);
+  const logs = useClientStore(getHealthLogs, () => SERVER_HEALTH_LOGS);
   const [showModal, setShowModal] = useState(false);
 
   // Health Form State
@@ -16,13 +16,9 @@ export default function HealthPage() {
   const [moodScore, setMoodScore] = useState(4);
   const [energyScore, setEnergyScore] = useState(4);
 
-  useEffect(() => {
-    setLogs(getHealthLogs());
-  }, []);
-
   const handleCreateHealthLog = (e: React.FormEvent) => {
     e.preventDefault();
-    const created = addHealthLog({
+    addHealthLog({
       date: new Date().toISOString().slice(0, 10),
       sleepHours: Number(sleepHours),
       waterMl: Number(waterMl),
@@ -31,7 +27,6 @@ export default function HealthPage() {
       energyScore: Number(energyScore),
     });
 
-    setLogs([created, ...logs]);
     setShowModal(false);
   };
 

@@ -26,7 +26,7 @@ export default function FocusCameraWeb({ onStatusChange }: FocusCameraWebProps) 
 
       setMediaStream(stream);
       setActive(true);
-    } catch (err: any) {
+    } catch (err: unknown) {
       setPermissionError("Camera access denied or unavailable.");
       console.warn("Camera access error:", err);
     }
